@@ -19,14 +19,23 @@ jobs:
       - run: bash ./gradlew assembleDebug assembleDebugAndroidTest --stacktrace
         working-directory: LyricsOverlay
       - name: Start emulator
+        timeout-minutes: 8
         run: |
+          export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> $GITHUB_ENV
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           T=$ANDROID_HOME/cmdline-tools/latest/bin
           IMG="system-images;android-34;google_apis;x86_64"
-          yes | $T/sdkmanager --install emulator platform-tools "$IMG" > /dev/null
+          (yes || true) | $T/sdkmanager --install emulator platform-tools "$IMG" > /dev/null
           echo no | $T/avdmanager create avd -n t -k "$IMG" -d pixel_7_pro
-          nohup $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > emu.log 2>&1 &
-          $ANDROID_HOME/platform-tools/adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          ls -la $ANDROID_AVD_HOME; df -h / | tail -1
+          nohup $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -partition-size 4096 > emu.log 2>&1 &
+          for i in $(seq 1 80); do
+            [ "$(timeout 5 $ANDROID_HOME/platform-tools/adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && echo booted && exit 0
+            sleep 4
+          done
+          tail -40 emu.log; exit 1
       - name: Tour
+        timeout-minutes: 14
         run: bash LyricsOverlay/tools/tour.sh
