@@ -11,7 +11,15 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - run: unzip -q LyricsOverlay.zip
+      - name: Unzip newest version
+        run: |
+          best=0
+          for z in *.zip; do
+            v=$(unzip -p "$z" LyricsOverlay/app/build.gradle | sed -n 's/.*versionCode //p')
+            if [ "$v" -gt "$best" ]; then best=$v; file=$z; fi
+          done
+          echo "Building $file"
+          unzip -q "$file"
       - run: bash ./gradlew assembleDebug --stacktrace
         working-directory: LyricsOverlay
       - uses: actions/upload-artifact@v4
