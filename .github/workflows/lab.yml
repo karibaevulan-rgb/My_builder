@@ -20,4 +20,4 @@ jobs:
       - run: bash tools/lab/run.sh
         working-directory: LyricsOverlay
         env:
-          CLIPS: pop_0 dub_2
+          CLIPS: pop_0 dub_0 dub_2 demo_0 demo_2
