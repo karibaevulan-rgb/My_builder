@@ -37,5 +37,5 @@ jobs:
           done
           tail -40 emu.log; exit 1
       - name: Tour
-        timeout-minutes: 14
+        timeout-minutes: 18
         run: bash LyricsOverlay/tools/tour.sh
