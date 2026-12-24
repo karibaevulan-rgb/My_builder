@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   lab:
-    if: contains(github.event.head_commit.message, '[lab]') || contains(github.event.head_commit.message, '[cover]')
+    if: contains(github.event.head_commit.message, '[lab]') || contains(github.event.head_commit.message, '[cover]') || contains(github.event.head_commit.message, '[memory]')
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -17,7 +17,11 @@ jobs:
           java-version: 17
       - run: unzip -q LyricsOverlay.zip
       - run: sudo apt-get install -y -qq ffmpeg > /dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null)
-      - run: bash tools/lab/run.sh
+      - if: contains(github.event.head_commit.message, '[memory]')
+        run: bash tools/lab/memory.sh
+        working-directory: LyricsOverlay
+      - if: ${{ !contains(github.event.head_commit.message, '[memory]') }}
+        run: bash tools/lab/run.sh
         working-directory: LyricsOverlay
         env:
           CLIPS: pop_0 dub_0 dub_2 demo_0 demo_2
