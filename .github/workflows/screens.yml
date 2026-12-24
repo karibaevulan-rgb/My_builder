@@ -8,7 +8,7 @@ permissions:
 jobs:
   screens:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -37,5 +37,5 @@ jobs:
           done
           tail -40 emu.log; exit 1
       - name: Tour
-        timeout-minutes: 22
+        timeout-minutes: 26
         run: bash LyricsOverlay/tools/tour.sh
