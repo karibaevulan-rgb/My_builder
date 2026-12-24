@@ -40,3 +40,5 @@ jobs:
       - name: Tour
         timeout-minutes: 32
         run: bash LyricsOverlay/tools/tour.sh
+        env:
+          ONLY: ${{ contains(github.event.head_commit.message, '[cover]') && '-e only cover' || '' }}
